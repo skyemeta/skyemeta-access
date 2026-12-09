@@ -72,6 +72,8 @@ function makeAccess(cacheTtlMs = 2000) {
     attestRetryCount: 0,
     attestBaseUrl: baseUrl,
     jwksUrl: `${baseUrl}/.well-known/jwks.json`,
+    // Signs without a post-quantum signature; the post-quantum policy has its own tests.
+    pqRequiredFrom: null,
     collections: {
       base: { address: CONTRACT, chain: 'base' },
       optimism: { address: CONTRACT, chain: 'optimism' },

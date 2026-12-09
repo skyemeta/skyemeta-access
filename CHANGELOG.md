@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 (2026-12-09)
+
+Breaking: the post-quantum signature is required by default.
+
+Every InsumerAPI attestation is signed twice: ES256 and a post-quantum ML-DSA-65 signature
+(`pqJwt`). The State Attestation Spec (Check 6, 2026-12-09) now recommends that a live access
+decision require the post-quantum signature: otherwise whoever recovers the classical key can issue
+JWTs with the ES256 signature alone.
+
+- `pqRequiredFrom` now defaults to `2026-09-01T00:00:00Z` (exported as
+  `DEFAULT_PQ_REQUIRED_FROM`). From that date, by this process's clock, an attestation whose
+  post-quantum signature is absent or cannot be checked rejects the pass. A refuted one always did.
+- `pqRequiredFrom: null` turns the requirement off (the verdict is still reported as
+  `req.skyemetaAccess.pq`).
+- `@noble/post-quantum` is now a dependency (it was an optional peer), so a default install can
+  check the signature. Requires Node 20.19 or newer.
+
+Upgrade: run Node 20.19+. To keep the 0.4.0 behaviour, set `pqRequiredFrom: null`.
+
 ## 0.4.0 (2026-11-13)
 
 - `ChainName` and `CHAIN_IDS`: `blast` (81457) is removed. The network has shut down and

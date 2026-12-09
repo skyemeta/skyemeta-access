@@ -28,3 +28,5 @@ export type {
   SiweEnvelope,
 } from './types.js';
 export { CHAIN_IDS } from './types.js';
+export { DEFAULT_PQ_REQUIRED_FROM } from './pq.js';
+export type { PqResult, PqStatus } from './pq.js';

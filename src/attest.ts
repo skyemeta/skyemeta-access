@@ -40,13 +40,13 @@ export class AttestClient {
     private readonly retryCount: number,
     private readonly attestBaseUrl: string = DEFAULT_ATTEST_BASE_URL,
     private readonly jwksUrl: string = DEFAULT_JWKS_URL,
-    private readonly pqRequiredFrom?: string | Date,
+    private readonly pqRequiredFrom?: string | Date | null,
   ) {
     this.jwks = createRemoteJWKSet(new URL(jwksUrl));
   }
 
   /**
-   * Status of the post-quantum companion on the most recent verified attestation made by THIS
+   * Status of the post-quantum signature on the most recent verified attestation made by THIS
    * client instance. Instance-wide, so under concurrency it may belong to another request; use
    * the per-call result of `checkPassWithVerdict` (or `req.skyemetaAccess.pq`) instead.
    */
@@ -56,7 +56,7 @@ export class AttestClient {
     return (await this.checkPassWithVerdict(wallet, collection)).pass;
   }
 
-  /** Like `checkPass`, but returns the companion verdict that belongs to this exact call. */
+  /** Like `checkPass`, but returns the post-quantum verdict that belongs to this exact call. */
   async checkPassWithVerdict(wallet: string, collection: CollectionConfig): Promise<{ pass: boolean; pq: PqResult }> {
     const chainId = CHAIN_IDS[collection.chain];
     if (chainId === undefined) {
@@ -173,12 +173,12 @@ export class AttestClient {
       );
       throw new AttestUnreachableError();
     }
-    // Post-quantum companion: reported always; fails the pass when refuted, or when absent /
-    // unverifiable past the caller's own pqRequiredFrom cutoff.
+    // Post-quantum signature: reported always; fails the pass when refuted, or when absent /
+    // unverifiable from the pqRequiredFrom cutoff (default 2026-09-01; null = off).
     const pq = await verifyPqCompanion(pqJwt, payload, this.jwksUrl);
     this.lastPq = pq;
     if (pqFails(pq, this.pqRequiredFrom)) {
-      console.error(`@skyemeta/access: post-quantum companion ${pq.status}${pq.reason ? ` (${pq.reason})` : ''}; rejecting under pqRequiredFrom policy`);
+      console.error(`@skyemeta/access: post-quantum signature ${pq.status}${pq.reason ? ` (${pq.reason})` : ''}; rejecting under pqRequiredFrom policy`);
       return { pass: false, pq };
     }
     return { pass: payload.pass === true, pq };

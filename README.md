@@ -96,9 +96,16 @@ If you're a human developer and want to try before paying, enter your email at [
 
 The SDK's `requireValidPassOrApiKey` and `requireValidPass` middleware check **NFT ownership on EVM chains** (`nft_ownership` condition against any of the 31 EVM chains InsumerAPI supports: Ethereum, Base, Optimism, Arbitrum, Polygon, etc.). Non-EVM chains (Solana, XRPL, Bitcoin, Tron, Stellar, Sui) and richer condition types (`token_balance`, `eas_attestation`, `farcaster_id`, compound stacks) are reachable via direct calls to InsumerAPI's `/v1/attest`; the SDK's middleware stays focused on the common case.
 
-## Post-quantum companion
+## Post-quantum signature
 
-InsumerAPI returns an ML-DSA-65 companion (`pqJwt`) beside the ES256 JWT on every attestation. The SDK checks it on every upstream call and reports it as `req.skyemetaAccess.pq` (`verified`, `refuted`, `absent`, or `unverifiable`, with a reason); it is undefined when the request was served from the cache or in local mode. A refuted companion always rejects the pass. An absent or unverifiable companion rejects only once your own `pqRequiredFrom` date (a config option, judged by this process's clock) has passed; leave it unset to report only. Install the optional peer `@noble/post-quantum` to verify companions; without it a present companion is reported `unverifiable`. Other config: `jwksUrl` and `attestBaseUrl` override the JWKS and API endpoints for testing. The companion is bound to the ES256 JWT by the full claim set: every claim in the two tokens must match, compared as parsed JSON, so a companion reported `verified` vouches for everything the SDK reads from the JWT. Only InsumerAPI's attestation signing keys are accepted: the ES256 JWT must be signed by `insumer-attest-v1` or `insumer-attest-v2`, and its companion by `insumer-attest-pq1`. A malformed `pqRequiredFrom` stops the middleware at startup. The optional peer loads under bundlers (webpack/Next.js, Turbopack, Vite) as well as plain Node.
+Every InsumerAPI attestation is signed twice: ES256 and a post-quantum ML-DSA-65 signature (`pqJwt`). The SDK checks both on every upstream call and reports the post-quantum verdict as `req.skyemetaAccess.pq` (`verified`, `refuted`, `absent`, or `unverifiable`, with a reason); it is undefined when the request was served from the cache or in local mode.
+
+- A post-quantum signature that is present and fails always rejects the pass.
+- From `pqRequiredFrom` (a config option, judged by this process's clock) an absent or unverifiable one rejects the pass too. **The default is `2026-09-01T00:00:00Z`** (exported as `DEFAULT_PQ_REQUIRED_FROM`), as the State Attestation Spec recommends for a live access decision. Set `pqRequiredFrom: null` to report without requiring.
+- `@noble/post-quantum` is a dependency of this package and needs Node 20.19 or newer. It loads under bundlers (webpack/Next.js, Turbopack, Vite) as well as plain Node.
+- The post-quantum signature is bound to the ES256 JWT by the full claim set: every claim in the two tokens must match, compared as parsed JSON, so `verified` vouches for everything the SDK reads from the JWT.
+- Only InsumerAPI's attestation signing keys are accepted: the ES256 JWT must be signed by `insumer-attest-v1` or `insumer-attest-v2`, and its post-quantum signature by `insumer-attest-pq1`.
+- A malformed `pqRequiredFrom` stops the middleware at startup. Other config: `jwksUrl` and `attestBaseUrl` override the JWKS and API endpoints for testing.
 
 ## Pricing
 
@@ -108,7 +115,7 @@ When `/v1/attest` is unreachable, the SDK falls back to its most recent cached r
 
 ## Distributed by
 
-[Skye Meta Corp.](https://skyemeta.com): wrapper layer over [InsumerAPI](https://insumermodel.com) (the wallet-auth primitive: condition-based access, ECDSA-signed booleans with an ML-DSA-65 post-quantum companion, JWKS-verifiable, 37 chains).
+[Skye Meta Corp.](https://skyemeta.com): wrapper layer over [InsumerAPI](https://insumermodel.com) (the wallet-auth primitive: condition-based access, booleans signed twice: ES256 and a post-quantum ML-DSA-65 signature, JWKS-verifiable, 37 chains).
 
 ## License
 

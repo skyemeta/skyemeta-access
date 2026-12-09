@@ -1,6 +1,6 @@
 {
   "name": "@skyemeta/access",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Add wallet-token authentication to your API without disturbing existing API-key customers. Either-or middleware: API-key requests pass through unchanged; wallet-signed requests are verified via InsumerAPI's /v1/attest. Free, MIT, BYO InsumerAPI key.",
   "type": "module",
   "main": "build/index.js",
@@ -43,9 +43,10 @@
   },
   "homepage": "https://skyemeta.com/access/",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.19.0"
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
     "jose": "^5.9.0",
     "viem": "^2.21.0"
   },
@@ -54,13 +55,5 @@
     "@types/node": "^22.0.0",
     "@types/express": "^4.17.0",
     "@noble/post-quantum": "^0.7.1"
-  },
-  "peerDependencies": {
-    "@noble/post-quantum": "^0.7.1"
-  },
-  "peerDependenciesMeta": {
-    "@noble/post-quantum": {
-      "optional": true
-    }
   }
 }

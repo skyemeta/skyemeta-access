@@ -73,13 +73,13 @@ export interface AccessConfig {
   attestBaseUrl?: string;
   jwksUrl?: string;
   /**
-   * Post-quantum policy. InsumerAPI returns an ML-DSA-65 companion (`pqJwt`) beside the ES256 JWT.
-   * It is always checked and reported. A companion that is present and FAILS always rejects the pass.
-   * An absent or unverifiable companion rejects the pass only once this date has passed (your own
-   * cutoff, judged by this process's clock). Undefined = reported only. Install `@noble/post-quantum`
-   * to verify companions; without it they are reported as unverifiable.
+   * Post-quantum policy. InsumerAPI returns an ML-DSA-65 post-quantum signature (`pqJwt`) beside the
+   * ES256 JWT. It is always checked and reported. One that is present and FAILS always rejects the
+   * pass. From this date (judged by this process's clock) an absent or unverifiable one rejects the
+   * pass too. Default: `DEFAULT_PQ_REQUIRED_FROM` (2026-09-01T00:00:00Z), as the State Attestation
+   * Spec recommends for a live access decision. `null` turns the requirement off.
    */
-  pqRequiredFrom?: string | Date;
+  pqRequiredFrom?: string | Date | null;
 }
 
 export interface SiweEnvelope {

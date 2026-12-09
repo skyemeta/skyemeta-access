@@ -27,7 +27,7 @@ export interface AccessRequest extends Request {
     collection: CollectionConfig;
     tierKey: string;
     /**
-     * Post-quantum companion verdict for the upstream attestation that admitted THIS request:
+     * Post-quantum signature verdict for the upstream attestation that admitted THIS request:
      * `verified`, `refuted`, `absent`, or `unverifiable` with a reason. Undefined when the
      * request was served from cache or in local mode.
      */
@@ -64,7 +64,7 @@ export class Access {
       throw new ProductionMockError(process.env.NODE_ENV);
     }
 
-    if (config.pqRequiredFrom !== undefined && isNaN(new Date(config.pqRequiredFrom).getTime())) {
+    if (config.pqRequiredFrom !== undefined && config.pqRequiredFrom !== null && isNaN(new Date(config.pqRequiredFrom).getTime())) {
       // A malformed cutoff is a configuration error: refuse to start rather than fail mid-request.
       throw new Error(`@skyemeta/access: pqRequiredFrom is not a valid date: ${String(config.pqRequiredFrom)}`);
     }
@@ -147,7 +147,7 @@ export class Access {
   }
 
   /**
-   * Post-quantum companion verdict from the most recent upstream `/v1/attest` call made by this
+   * Post-quantum signature verdict from the most recent upstream `/v1/attest` call made by this
    * instance, whichever request triggered it. Instance-wide and therefore racy under load; for
    * the verdict that belongs to a specific request read `req.skyemetaAccess.pq` (undefined when
    * the request was served from cache or in local mode).
