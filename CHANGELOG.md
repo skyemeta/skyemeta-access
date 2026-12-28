@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 (2026-12-28)
+
+Breaking: `scroll` is removed from the chain names.
+
+- `ChainName` and `CHAIN_IDS`: `scroll` (534352) is removed. Scroll becomes a private network on
+  January 6, 2027 and closes public access, and InsumerAPI answers a request naming it with a 400.
+  The count of EVM chains goes from 31 to 30. Code that names `'scroll'` no longer compiles; point
+  it at the chain the collection lives on now.
+- No other change.
+
 ## 0.5.0 (2026-12-09)
 
 Breaking: the post-quantum signature is required by default.

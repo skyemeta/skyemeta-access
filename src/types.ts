@@ -36,7 +36,6 @@ export type ChainName =
   | 'sonic'
   | 'gnosis'
   | 'mantle'
-  | 'scroll'
   | 'linea'
   | 'zksync'
   | 'celo'
@@ -128,7 +127,6 @@ export const CHAIN_IDS: Record<ChainName, number> = {
   sonic: 146,
   gnosis: 100,
   mantle: 5000,
-  scroll: 534352,
   linea: 59144,
   zksync: 324,
   celo: 42220,
